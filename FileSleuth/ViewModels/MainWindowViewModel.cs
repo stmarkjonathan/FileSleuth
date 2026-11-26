@@ -14,7 +14,7 @@ using static System.Net.WebRequestMethods;
 namespace FileSleuth.ViewModels
 {
     internal partial class MainWindowViewModel : ObservableObject
-    {      
+    {
         private List<FileData> filesList;
 
         private Dictionary<string, FileData> fileIndex;
@@ -27,7 +27,7 @@ namespace FileSleuth.ViewModels
         [ObservableProperty]
         private string searchQuery;
 
-        public MainWindowViewModel() 
+        public MainWindowViewModel()
         {
             filesList = new List<FileData>();
             fileIconHandler = new FileIconHandler();
@@ -120,10 +120,17 @@ namespace FileSleuth.ViewModels
                 if (file != null)
                 {
                     file.FilePath = fileRecordHandler.GetFilePath(file, filesDict, extensionRecordNums).ToString();
-                    fileIconHandler.TestIcon(file);                                                                                                                 
                 }
 
             }
+
+            Parallel.ForEach(filesDict.Values, file =>
+            {
+                if (file != null)
+                {
+                    fileIconHandler.TestIcon(file);
+                }
+            });
 
             return filesDict;
         }

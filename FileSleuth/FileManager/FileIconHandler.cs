@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -18,48 +19,71 @@ namespace FileSleuth.FileManager
 {
     internal class FileIconHandler
     {
-        Dictionary<string, BitmapSource> extensionIconSrcs;
+        ConcurrentDictionary<string, BitmapSource> extensionIconSrcs;
         public FileIconHandler()
         {
-            extensionIconSrcs = new Dictionary<string, BitmapSource>();
+            extensionIconSrcs = InitalizeDefaultIcons();    
+
+
         }
 
-        public void TestIcon(FileData file)
+        private ConcurrentDictionary<string, BitmapSource> InitalizeDefaultIcons()
         {
-            string filePath = file.FilePath;
+            ConcurrentDictionary<string, BitmapSource> dict = new ConcurrentDictionary<string, BitmapSource>();
 
-            string pathExtension = Path.GetExtension(filePath);
+            //need non-empty string in filePath to prevent from returning system drive icon
+            dict[""] = GetFileIcon("foo", FILE_FLAGS_AND_ATTRIBUTES.FILE_ATTRIBUTE_NORMAL);
 
-            if (extensionIconSrcs.ContainsKey(pathExtension))
-            {
-                file.FileIcon = extensionIconSrcs[pathExtension];
-                return;
-            }
+            dict["Directory"] = GetFileIcon("foo", FILE_FLAGS_AND_ATTRIBUTES.FILE_ATTRIBUTE_DIRECTORY);
+            return dict;
+        }
 
+        private BitmapSource GetFileIcon(string filePath, FILE_FLAGS_AND_ATTRIBUTES flags)
+        {
             SHFILEINFOW shFileInfo = new SHFILEINFOW();
 
-            FILE_FLAGS_AND_ATTRIBUTES shgi_attributes;
-
-            if (file.IsDirectory)
-                shgi_attributes = FILE_FLAGS_AND_ATTRIBUTES.FILE_ATTRIBUTE_DIRECTORY;
-            else
-                shgi_attributes = FILE_FLAGS_AND_ATTRIBUTES.FILE_ATTRIBUTE_NORMAL;
-
             nuint success = PInvoke.SHGetFileInfo(filePath,
-                shgi_attributes,
+                flags,
                 ref shFileInfo,
                 SHGFI_FLAGS.SHGFI_ICON | SHGFI_FLAGS.SHGFI_SMALLICON | SHGFI_FLAGS.SHGFI_USEFILEATTRIBUTES);
 
-            if (success != 0)
+            if(success != 0 && shFileInfo.hIcon.IsNull == false)
             {
                 BitmapSource iconSrc = Imaging.CreateBitmapSourceFromHIcon(shFileInfo.hIcon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
 
                 iconSrc.Freeze();
 
-                file.FileIcon = iconSrc;
-                extensionIconSrcs[pathExtension] = iconSrc;
                 PInvoke.DestroyIcon(shFileInfo.hIcon);
+
+                return iconSrc;
             }
+            else
+            {
+                return extensionIconSrcs[""];
+            }        
+        }
+
+        public void TestIcon(FileData file)
+        {
+            if (file.IsDirectory)
+            {
+                file.FileIcon = extensionIconSrcs["Directory"];
+                return;
+            }
+                
+            string pathExtension = Path.GetExtension(file.FilePath);
+
+            if(pathExtension != ".exe" && extensionIconSrcs.ContainsKey(pathExtension))
+            {
+                file.FileIcon = extensionIconSrcs[pathExtension];
+                return;
+            }
+
+            BitmapSource iconSrc = GetFileIcon(file.FilePath, FILE_FLAGS_AND_ATTRIBUTES.FILE_ATTRIBUTE_NORMAL);
+
+            file.FileIcon = iconSrc;
+            extensionIconSrcs[pathExtension] = iconSrc;
+
         }
     }
 }
