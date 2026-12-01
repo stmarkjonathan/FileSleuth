@@ -17,17 +17,15 @@ using Windows.Win32.UI.Shell;
 
 namespace FileSleuth.FileManager
 {
-    internal class FileIconHandler
+    public class FileIconHandler
     {
         ConcurrentDictionary<string, BitmapSource> extensionIconSrcs;
         public FileIconHandler()
         {
-            extensionIconSrcs = InitalizeDefaultIcons();    
-
-
+            extensionIconSrcs = new ConcurrentDictionary<string, BitmapSource>();  
         }
 
-        private ConcurrentDictionary<string, BitmapSource> InitalizeDefaultIcons()
+        public ConcurrentDictionary<string, BitmapSource> InitalizeDefaultIcons()
         {
             ConcurrentDictionary<string, BitmapSource> dict = new ConcurrentDictionary<string, BitmapSource>();
 
@@ -63,27 +61,23 @@ namespace FileSleuth.FileManager
             }        
         }
 
-        public void TestIcon(FileData file)
+        public BitmapSource RetrieveIcon(FileData file)
         {
             if (file.IsDirectory)
             {
-                file.FileIcon = extensionIconSrcs["Directory"];
-                return;
+                return extensionIconSrcs["Directory"];
             }
                 
             string pathExtension = Path.GetExtension(file.FilePath);
 
             if(pathExtension != ".exe" && extensionIconSrcs.ContainsKey(pathExtension))
             {
-                file.FileIcon = extensionIconSrcs[pathExtension];
-                return;
+                return extensionIconSrcs[pathExtension];
             }
-
+        
             BitmapSource iconSrc = GetFileIcon(file.FilePath, FILE_FLAGS_AND_ATTRIBUTES.FILE_ATTRIBUTE_NORMAL);
-
-            file.FileIcon = iconSrc;
             extensionIconSrcs[pathExtension] = iconSrc;
-
+            return iconSrc;
         }
     }
 }

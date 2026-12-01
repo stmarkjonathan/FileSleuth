@@ -31,6 +31,7 @@ namespace FileSleuth.ViewModels
         {
             filesList = new List<FileData>();
             fileIconHandler = new FileIconHandler();
+            fileIconHandler.InitalizeDefaultIcons();
             searchQuery = string.Empty;
             DisplayList = new ObservableCollection<FileData>();
             fileIndex = FileIndexHandler.IndexFiles(filesList);
@@ -128,7 +129,7 @@ namespace FileSleuth.ViewModels
             {
                 if (file != null)
                 {
-                    fileIconHandler.TestIcon(file);
+                    file.FileIcon = fileIconHandler.RetrieveIcon(file);
                 }
             });
 

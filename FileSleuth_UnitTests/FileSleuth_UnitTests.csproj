@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="FileIconHandler_TestFiles\test.txt" />
     <None Remove="FileRecordHandler_TestFiles\attributeListFoundByteArray.xml" />
     <None Remove="FileRecordHandler_TestFiles\fileNameAtrributeNotFoundByteArray.xml" />
     <None Remove="FileRecordHandler_TestFiles\validFileData.xml" />
@@ -16,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="FileIconHandler_TestFiles\test.txt" />
     <EmbeddedResource Include="FileRecordHandler_TestFiles\attributeListFoundByteArray.xml" />
     <EmbeddedResource Include="FileRecordHandler_TestFiles\fileNameAtrributeNotFoundByteArray.xml" />
     <EmbeddedResource Include="FileRecordHandler_TestFiles\invalidFileRecord.xml" />
@@ -28,6 +30,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
     <PackageReference Include="MSTest" Version="4.5.1" />
+    <PackageReference Include="System.Drawing.Common" Version="11.0.0" />
   </ItemGroup>
 
   <ItemGroup>

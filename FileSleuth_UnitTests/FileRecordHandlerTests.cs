@@ -194,6 +194,12 @@ namespace FileSleuth_UnitTests
             FileData file = fileRecordHandler.GetFileData(fileRecord, fileNameAttribute, attributePosition, array);
 
             Assert.AreEqual("$MFT", file.FileName);
-        }    
+        }
+
+        [TestMethod]
+        public void FileRecordHandler_GetFilePath()
+        {
+
+        }
     }
 }
