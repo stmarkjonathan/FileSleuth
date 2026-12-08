@@ -25,7 +25,7 @@ namespace FileSleuth.FileManager
             extensionIconSrcs = new ConcurrentDictionary<string, BitmapSource>();  
         }
 
-        public ConcurrentDictionary<string, BitmapSource> InitalizeDefaultIcons()
+        public void InitalizeDefaultIcons()
         {
             ConcurrentDictionary<string, BitmapSource> dict = new ConcurrentDictionary<string, BitmapSource>();
 
@@ -33,7 +33,8 @@ namespace FileSleuth.FileManager
             dict[""] = GetFileIcon("foo", FILE_FLAGS_AND_ATTRIBUTES.FILE_ATTRIBUTE_NORMAL);
 
             dict["Directory"] = GetFileIcon("foo", FILE_FLAGS_AND_ATTRIBUTES.FILE_ATTRIBUTE_DIRECTORY);
-            return dict;
+
+            extensionIconSrcs = dict;   
         }
 
         private BitmapSource GetFileIcon(string filePath, FILE_FLAGS_AND_ATTRIBUTES flags)
